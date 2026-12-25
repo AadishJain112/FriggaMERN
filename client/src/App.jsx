@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -10,8 +10,50 @@ const emptyForm = {
   dueDate: ""
 };
 
+const statusColumns = [
+  { value: "todo", label: "To do" },
+  { value: "in-progress", label: "In progress" },
+  { value: "done", label: "Done" }
+];
+
+function TaskCard({ task, board = false, onStatusChange, onEdit, onDelete }) {
+  return (
+    <article className={`task-card${board ? " board-task-card" : ""}`}>
+      <button
+        className={`check ${task.status === "done" ? "checked" : ""}`}
+        onClick={() => onStatusChange(task, task.status === "done" ? "todo" : "done")}
+        aria-label={task.status === "done" ? "Mark incomplete" : "Mark complete"}
+      >{task.status === "done" ? "✓" : ""}</button>
+      <div className="task-main">
+        <div className="task-heading">
+          <h2 className={task.status === "done" ? "completed" : ""}>{task.title}</h2>
+          <span className={`priority ${task.priority}`}>{task.priority}</span>
+        </div>
+        {task.description && <p>{task.description}</p>}
+        <div className="task-meta">
+          {task.dueDate && <span>◷ {new Date(task.dueDate).toLocaleDateString()}</span>}
+          <select
+            value={task.status}
+            onChange={(event) => onStatusChange(task, event.target.value)}
+            aria-label={`Status for ${task.title}`}
+          >
+            {statusColumns.map((column) => (
+              <option key={column.value} value={column.value}>{column.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="task-actions">
+        <button onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}>✎</button>
+        <button onClick={() => onDelete(task)} aria-label={`Delete ${task.title}`}>⌫</button>
+      </div>
+    </article>
+  );
+}
+
 function App() {
   const [tasks, setTasks] = useState([]);
+  const [view, setView] = useState("tasks");
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [filters, setFilters] = useState({ status: "", priority: "", search: "" });
@@ -129,8 +171,12 @@ function App() {
       <aside className="sidebar">
         <div className="brand"><span className="brand-mark">O</span> ORBIT</div>
         <nav aria-label="Primary navigation">
-          <button className="nav-item active"><span>▦</span> Tasks</button>
-          <button className="nav-item"><span>◫</span> Board</button>
+          <button className={`nav-item${view === "tasks" ? " active" : ""}`} onClick={() => setView("tasks")} aria-pressed={view === "tasks"}>
+            <span>▦</span> Tasks
+          </button>
+          <button className={`nav-item${view === "board" ? " active" : ""}`} onClick={() => setView("board")} aria-pressed={view === "board"}>
+            <span>◫</span> Board
+          </button>
         </nav>
         <div className="sidebar-footer">
           <span className="avatar">AJ</span>
@@ -180,7 +226,7 @@ function App() {
               </select>
             </div>
 
-            <div className="task-list">
+            {view === "tasks" ? <div className="task-list">
               {loading ? (
                 <div className="empty-state">Loading tasks...</div>
               ) : tasks.length === 0 ? (
@@ -190,38 +236,45 @@ function App() {
                   <p>Create a task or adjust your filters.</p>
                 </div>
               ) : tasks.map((task) => (
-                <article className="task-card" key={task._id}>
-                  <button
-                    className={`check ${task.status === "done" ? "checked" : ""}`}
-                    onClick={() => updateStatus(task, task.status === "done" ? "todo" : "done")}
-                    aria-label={task.status === "done" ? "Mark incomplete" : "Mark complete"}
-                  >{task.status === "done" ? "✓" : ""}</button>
-                  <div className="task-main">
-                    <div className="task-heading">
-                      <h2 className={task.status === "done" ? "completed" : ""}>{task.title}</h2>
-                      <span className={`priority ${task.priority}`}>{task.priority}</span>
-                    </div>
-                    {task.description && <p>{task.description}</p>}
-                    <div className="task-meta">
-                      {task.dueDate && <span>◷ {new Date(task.dueDate).toLocaleDateString()}</span>}
-                      <select
-                        value={task.status}
-                        onChange={(event) => updateStatus(task, event.target.value)}
-                        aria-label={`Status for ${task.title}`}
-                      >
-                        <option value="todo">To do</option>
-                        <option value="in-progress">In progress</option>
-                        <option value="done">Done</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="task-actions">
-                    <button onClick={() => editTask(task)} aria-label={`Edit ${task.title}`}>✎</button>
-                    <button onClick={() => deleteTask(task)} aria-label={`Delete ${task.title}`}>⌫</button>
-                  </div>
-                </article>
+                <TaskCard
+                  key={task._id}
+                  task={task}
+                  onStatusChange={updateStatus}
+                  onEdit={editTask}
+                  onDelete={deleteTask}
+                />
               ))}
-            </div>
+            </div> : (
+              <div className="board-columns" aria-label="Tasks by status">
+                {statusColumns.map((column) => {
+                  const columnTasks = tasks.filter((task) => task.status === column.value);
+                  return (
+                    <section className="board-column" key={column.value} aria-label={`${column.label} tasks`}>
+                      <header className="board-column-header">
+                        <h2>{column.label}</h2>
+                        <span>{columnTasks.length}</span>
+                      </header>
+                      <div className="board-column-list">
+                        {loading ? (
+                          <p className="board-empty">Loading...</p>
+                        ) : columnTasks.length === 0 ? (
+                          <p className="board-empty">No tasks</p>
+                        ) : columnTasks.map((task) => (
+                          <TaskCard
+                            key={task._id}
+                            task={task}
+                            board
+                            onStatusChange={updateStatus}
+                            onEdit={editTask}
+                            onDelete={deleteTask}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            )}
           </section>
 
           <aside className="form-panel">

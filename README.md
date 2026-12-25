@@ -5,6 +5,7 @@ Orbit is a responsive MERN task operations dashboard that helps a small team or 
 ## Features
 
 - Create, edit, update status, and delete tasks
+- Switch between a task list and a status-grouped Kanban board
 - Search by title and filter by status or priority
 - Track to-do, in-progress, and completed counts
 - Responsive desktop and mobile interface
@@ -29,11 +30,12 @@ client/                 React single-page application
   src/styles.css        Responsive application styles
 
 server/
-  src/app.js            Express app and middleware
-  src/config/db.js      MongoDB connection
-  src/models/Task.js    Mongoose task schema
-  src/routes/tasks.js   REST API endpoints
-  test/tasks.test.js    API integration tests
+  src/app.js                         Express app and middleware
+  src/config/db.js                   MongoDB connection
+  src/models/Task.js                 Mongoose task schema
+  src/controllers/taskController.js  Task request handlers
+  src/routes/tasks.js                REST API route definitions
+  test/tasks.test.js                 API and controller tests
 ```
 
 ## API Endpoints

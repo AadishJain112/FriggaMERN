@@ -44,6 +44,7 @@ h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.75fr); gap: 16px; align-items: start; }
 .task-panel, .form-panel { background: #fff; border: 1px solid #e8ebf0; border-radius: 10px; }
+.task-panel { min-width: 0; }
 .filters { padding: 14px; border-bottom: 1px solid #edf0f4; display: grid; grid-template-columns: minmax(180px, 1fr) 125px 125px; gap: 8px; }
 .filters input, .filters select, form input, form textarea, form select { width: 100%; border: 1px solid #dde2ea; border-radius: 7px; background: #fff; color: #364054; outline: none; }
 .filters input, .filters select { height: 38px; padding: 0 10px; }
@@ -70,6 +71,18 @@ h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
 .empty-state span { width: 42px; height: 42px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 50%; background: #edf8f1; color: #57a974; }
 .empty-state strong { color: #596274; }
 .empty-state p { margin: 5px 0; font-size: 12px; }
+.board-columns { display: grid; grid-template-columns: repeat(3, minmax(190px, 1fr)); gap: 10px; padding: 14px; overflow-x: auto; }
+.board-column { min-width: 190px; overflow: hidden; border: 1px solid #e8ebf0; border-radius: 8px; background: #f7f8fb; }
+.board-column-header { min-height: 46px; padding: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8ebf0; }
+.board-column-header h2 { margin: 0; color: #596274; font-size: 12px; }
+.board-column-header span { min-width: 22px; padding: 3px 6px; border-radius: 12px; background: #e9edf3; color: #687287; text-align: center; font-size: 10px; font-weight: 800; }
+.board-column-list { min-height: 180px; padding: 8px; }
+.board-task-card { grid-template-columns: 22px minmax(0, 1fr); gap: 6px; margin-bottom: 8px; padding: 10px; border: 1px solid #e8ebf0; border-radius: 7px; background: #fff; }
+.board-task-card .task-heading { flex-wrap: wrap; }
+.board-task-card .task-heading h2 { overflow-wrap: anywhere; }
+.board-task-card .task-actions { grid-column: 2; justify-content: flex-end; }
+.board-task-card .task-meta { flex-wrap: wrap; }
+.board-empty { margin: 0; padding: 14px 6px; color: #9aa2af; text-align: center; font-size: 11px; }
 
 .form-panel { padding: 18px; }
 .form-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px; }
