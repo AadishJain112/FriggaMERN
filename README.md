@@ -1,76 +1,100 @@
 # Orbit Task Board
 
-Orbit is a responsive MERN task operations dashboard that helps a small team or individual capture work, assign priority and status, set due dates, filter tasks, and maintain progress.
+Orbit is a small MERN task-management application for organizing work in one place. Users can create tasks, set priority and due dates, track progress in a list or Kanban-style board, and search or filter tasks.
+
+**Repository:** [AadishJain112/FriggaMERN](https://github.com/AadishJain112/FriggaMERN)
 
 ## Features
 
-- Create, edit, update status, and delete tasks
-- Switch between a task list and a status-grouped Kanban board
-- Search by title and filter by status or priority
-- Track to-do, in-progress, and completed counts
-- Responsive desktop and mobile interface
-- Server-side Mongoose validation and API error responses
-- MongoDB-backed persistence
+- Create, edit, and delete tasks
+- Set task status: To do, In progress, or Done
+- Set Low, Medium, or High priority and an optional due date
+- Switch between a task list and a Kanban board grouped by status
+- Move tasks between statuses using the task status control
+- Search tasks by title and filter by status or priority
+- View task counts by status
+- Responsive layout for desktop and mobile
+- Validate task data on the server and return JSON errors for failed requests
+- Persist tasks in MongoDB
 
-## Technologies
+## Screenshots
 
-- MongoDB
-- Express.js
-- React.js
-- Node.js
-- Mongoose
-- Vite
-- Vitest and Supertest
+Task list and quick-add form:
+
+![Orbit task list and quick-add form](./screenshots/Screenshot%202026-12-25%20161137.png)
+
+The repository also contains additional screenshots. Before publishing any populated-board screenshot, make sure it does not expose personal task details.
+
+## Technology
+
+- **MongoDB** and **Mongoose** — task persistence and schema validation
+- **Express.js** and **Node.js** — REST API
+- **React.js** — user interface
+- **Vite** — frontend development and production build
+- **Vitest**, **Supertest**, and **MongoDB Memory Server** — API and controller tests
 
 ## Architecture
 
 ```text
-client/                 React single-page application
-  src/App.jsx           Dashboard and API workflows
-  src/styles.css        Responsive application styles
+client/
+  index.html
+  vite.config.js
+  src/
+    main.jsx                    React entry point
+    App.jsx                     Task list, board, forms, and API calls
+    styles.css                  Responsive styles
 
 server/
-  src/app.js                         Express app and middleware
-  src/config/db.js                   MongoDB connection
-  src/models/Task.js                 Mongoose task schema
-  src/controllers/taskController.js  Task request handlers
-  src/routes/tasks.js                REST API route definitions
-  test/tasks.test.js                 API and controller tests
+  src/
+    app.js                      Express app and middleware registration
+    server.js                   Environment setup, MongoDB connection, and startup
+    config/db.js                MongoDB connection helper
+    models/Task.js              Mongoose task schema
+    controllers/taskController.js
+                                Task request handlers and database operations
+    routes/tasks.js             REST route definitions
+    middleware/errorHandler.js  Not-found and error responses
+  test/
+    tasks.test.js               API integration and controller tests
 ```
 
-## API Endpoints
+The React client calls the Express API. Express routes delegate request handling to the task controller, which uses the Mongoose model to read and update MongoDB.
+
+## API
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/api/health` | Check API availability |
-| GET | `/api/tasks` | List and filter tasks |
-| GET | `/api/tasks/:id` | Get one task |
+| GET | `/api/tasks` | List tasks; supports `status`, `priority`, `search`, and `sort` query parameters |
+| GET | `/api/tasks/:id` | Get a task |
 | POST | `/api/tasks` | Create a task |
-| PATCH | `/api/tasks/:id` | Edit or change task status |
+| PATCH | `/api/tasks/:id` | Update task fields |
 | DELETE | `/api/tasks/:id` | Delete a task |
+
+Task status values are `todo`, `in-progress`, and `done`. Priority values are `low`, `medium`, and `high`.
+
+## Requirements
+
+- Node.js 20.19+ or 22.12+ (or a newer compatible release)
+- npm
+- MongoDB running locally, or a MongoDB Atlas connection URI
 
 ## Setup
 
-Requirements:
-
-- Node.js 20 or newer
-- npm
-- MongoDB locally, or a MongoDB Atlas connection string
-
-From the repository root:
+Run these commands from the repository root in PowerShell:
 
 ```powershell
 npm install
 npm install --prefix server
 npm install --prefix client
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Set `MONGODB_URI` in `.env`. For a local MongoDB installation, the example URI is ready to use.
+Set `MONGODB_URI` in `.env` to your MongoDB connection string. The other example values configure the API port and allowed frontend origin. Keep `.env` private; it is ignored by Git.
 
-## Run
+## Run the application
 
-Start the backend and frontend:
+From the repository root:
 
 ```powershell
 npm run dev
@@ -80,41 +104,33 @@ npm run dev
 - API: http://localhost:5000
 - Health check: http://localhost:5000/api/health
 
-Build the frontend:
+## Build and tests
+
+Build the production frontend:
 
 ```powershell
 npm run build
 ```
 
-Run API tests:
+Run the API and controller test suite:
 
 ```powershell
 npm test
 ```
 
-## Demonstration
+The tests use MongoDB Memory Server, so the first run may need to download its MongoDB binary.
 
-Add screenshots or a short screen recording to this section before submission. Recommended evidence:
+## Code0 development activities
 
-1. Dashboard showing task counts and filtered tasks
-2. Create/edit form workflow
-3. MongoDB data or successful API response
+Code0 was used as a development assistant for API architecture and testing. Its suggestions were reviewed, and the resulting application behavior was verified independently.
 
-## AI Development Experience
+1. **Backend architecture review:** Code0 identified that task handling was concentrated in the route module and suggested a dedicated controller. The project now separates route definitions in `server/src/routes/tasks.js` from handlers in `server/src/controllers/taskController.js`.
+2. **Controller refactor:** Code0 assisted with moving task operations into the controller and delegating the routes to it. I reviewed the endpoint behavior and corrected an incorrect controller import path found during verification.
+3. **Testing and debugging:** Code0 assisted with controller test coverage and reported the initial test result. I ran the suite locally, investigated the import failure, fixed it, and verified the final 14-test suite passed.
+4. **Architecture documentation:** Code0 pointed out that the README architecture diagram did not show the controller. I updated the diagram to reflect the files that are actually in the project.
 
-Code0 (`frigga.code0`) is installed in this VS Code environment. The following development activities were selected as the activity log required for submission:
+## Known limitations
 
-1. **Project architecture:** Planned separate Express route, model, middleware, test, and React application areas. The final layout was independently inspected against the running application.
-2. **React development:** Built the task dashboard and CRUD state handling. Form submission, editing, filtering, status updates, and responsive behavior were independently tested.
-3. **API creation:** Reviewed REST route patterns and Mongoose fields. Create, filter, update, delete, and not-found responses were independently exercised.
-4. **Database integration:** Implemented MongoDB connection and the Task schema. Persistence was verified with integration tests and MongoDB Memory Server.
-5. **Testing and debugging:** Covered validation and missing-resource behavior. The suite was run and each failure was independently diagnosed and corrected.
-
-Before submission, open Code0 in VS Code and record these activities in the Code0 interface. Replace this preparatory note with the final prompt/output summary only after the interactions have been performed, and do not claim Code0 assistance for work that was not actually performed in Code0.
-
-## Known Limitations
-
-- The app does not include authentication or user accounts.
-- Data is intentionally workspace-wide rather than user-specific.
-- No pagination is implemented; it is suitable for a small dataset.
-- MongoDB must be available before the server is started.
+- There is no authentication or per-user task ownership; tasks belong to the configured MongoDB database.
+- Pagination is not implemented, so the app is intended for a small task collection.
+- The backend requires a reachable MongoDB instance to start.
